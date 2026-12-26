@@ -4,436 +4,32 @@
 		<meta charset="UTF-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1.0">
 				<title>Сокращение ссылок</title>
-				<style>
-
-					* {
-					box-sizing: border-box;
-					margin: 0;
-					padding: 0;
-					}
-
-					body {
-					min-height: 100vh;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					padding: 24px;
-					font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-					background-attachment: fixed;
-					}
-
-					/* --- НОВЫЙ БЛОК: Контейнер для двух колонок --- */
-					.layout {
-					display: flex;
-					gap: 24px;
-					align-items: flex-start;
-					justify-content: center;
-					width: 100%;
-					max-width: 1140px;
-					}
-
-					.card {
-					width: 100%;
-					max-width: 540px;
-					background: #ffffff;
-					border-radius: 24px;
-					padding: 40px 36px 32px;
-					box-shadow: 0 24px 60px rgba(17, 12, 46, 0.25);
-					flex: 1; /* Чтобы карточки занимали равное пространство */
-					}
-
-					.card h1 {
-					font-size: 26px;
-					font-weight: 700;
-					color: #1a1a2e;
-					text-align: center;
-					letter-spacing: -0.5px;
-					}
-
-					/* --- НОВЫЙ БЛОК: Стили для UTM-карточки --- */
-					.utm-card h2 {
-					font-size: 26px;
-					font-weight: 700;
-					color: #1a1a2e;
-					text-align: center;
-					letter-spacing: -0.5px;
-					}
-
-					.utm-fields {
-					display: flex;
-					flex-direction: column;
-					gap: 16px;
-					margin-bottom: 24px;
-					}
-
-					.utm-group {
-					display: flex;
-					flex-direction: column;
-					gap: 6px;
-					}
-
-					.utm-group label {
-					font-size: 13px;
-					color: #8a8fa3;
-					font-weight: 600;
-					margin-left: 4px;
-					}
-
-					.utm-group input {
-					width: 100%;
-					padding: 16px 18px;
-					font-size: 15px;
-					color: #1a1a2e;
-					background: #f7f8fc;
-					border: 2px solid #e6e8f0;
-					border-radius: 14px;
-					outline: none;
-					transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-					}
-
-					.utm-group input::placeholder {
-					color: #a8adc0;
-					}
-
-					.utm-group input:focus {
-					background: #ffffff;
-					border-color: #667eea;
-					box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-					}
-
-					/* --------------------------------------------- */
-
-					.subtitle {
-					text-align: center;
-					color: #8a8fa3;
-					font-size: 14px;
-					margin-top: 8px;
-					margin-bottom: 28px;
-					}
-
-					/* ---------- Поле ввода ---------- */
-					.input-wrap {
-					position: relative;
-					}
-
-					.input-wrap input {
-					width: 100%;
-					padding: 16px 18px;
-					font-size: 15px;
-					color: #1a1a2e;
-					background: #f7f8fc;
-					border: 2px solid #e6e8f0;
-					border-radius: 14px;
-					outline: none;
-					transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-					}
-
-					.input-wrap input::placeholder {
-					color: #a8adc0;
-					}
-
-					.input-wrap input:focus {
-					background: #ffffff;
-					border-color: #667eea;
-					box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-					}
-
-					.input-wrap.error input {
-					border-color: #ef4444;
-					box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
-					animation: shake 0.35s ease;
-					}
-
-					@keyframes shake {
-					0%, 100% { transform: translateX(0); }
-					25%      { transform: translateX(-6px); }
-					75%      { transform: translateX(6px); }
-					}
-
-					/* ---------- Чекбокс ---------- */
-					.checkbox {
-					display: flex;
-					align-items: center;
-					gap: 10px;
-					margin: 20px 0 24px;
-					cursor: pointer;
-					user-select: none;
-					font-size: 14px;
-					color: #545a70;
-					}
-
-					.checkbox input {
-					position: absolute;
-					opacity: 0;
-					pointer-events: none;
-					}
-
-					.checkbox .box {
-					flex: 0 0 auto;
-					width: 20px;
-					height: 20px;
-					border: 2px solid #d3d7e3;
-					border-radius: 6px;
-					background: #ffffff;
-					position: relative;
-					transition: background 0.2s, border-color 0.2s;
-					}
-
-					.checkbox .box::after {		
-					content: "";
-					position: absolute;
-					left: 6px;
-					top: 2px;
-					width: 5px;
-					height: 10px;
-					border: solid #ffffff;
-					border-width: 0 2.5px 2.5px 0;
-					transform: rotate(45deg) scale(0);
-					transition: transform 0.15s ease;
-					}
-
-					.checkbox input:checked + .box {
-					background: #667eea;
-					border-color: #667eea;
-					}
-
-					.checkbox input:checked + .box::after {
-					transform: rotate(45deg) scale(1);
-					}
-
-					.checkbox:hover .box {
-					border-color: #667eea;
-					}
-
-					/* ---------- Кнопка ---------- */
-					.btn-shorten {
-					width: 100%;
-					padding: 16px;
-					font-size: 16px;
-					font-weight: 600;
-					color: #ffffff;
-					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-					border: none;
-					border-radius: 14px;
-					cursor: pointer;
-					letter-spacing: 0.2px;
-					transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-					box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
-					}
-
-					.btn-shorten:hover:not(:disabled) {
-					transform: translateY(-2px);
-					box-shadow: 0 12px 26px rgba(102, 126, 234, 0.45);
-					}
-
-					.btn-shorten:active:not(:disabled) {
-					transform: translateY(0);
-					box-shadow: 0 6px 14px rgba(102, 126, 234, 0.35);
-					}
-
-					.btn-shorten:disabled {
-					opacity: 0.7;
-					cursor: progress;
-					transform: none;
-					}
-
-					/* ---------- Сообщение об ошибке ---------- */
-					.error-msg {
-					margin-top: 14px;
-					font-size: 13px;
-					color: #ef4444;
-					text-align: center;
-					display: none;
-					}
-
-					.error-msg.visible {
-					display: block;
-					}
-
-					/* ---------- Панель сгенерированных ссылок ---------- */
-					.links-panel {
-					max-height: 0;
-					overflow: hidden;
-					opacity: 0;
-					transition: max-height 0.4s ease, opacity 0.3s ease, margin-top 0.3s ease;
-					}
-
-					.links-panel.open {
-					max-height: 420px;
-					opacity: 1;
-					margin-top: 24px;
-					overflow-y: auto;
-					}
-
-					.links-panel::-webkit-scrollbar {
-					width: 6px;
-					}
-
-					.links-panel::-webkit-scrollbar-thumb {
-					background: #dfe2ee;
-					border-radius: 3px;
-					}
-
-					.links-title {
-					font-size: 12px;
-					font-weight: 700;
-					text-transform: uppercase;
-					letter-spacing: 1px;
-					color: #a8adc0;
-					margin-bottom: 12px;
-					}
-
-					.links-list {
-					list-style: none;
-					display: flex;
-					flex-direction: column;
-					gap: 10px;
-					}
-
-					.link-item {
-					background: #f7f8fc;
-					border: 1px solid #eceef6;
-					border-radius: 14px;
-					padding: 12px 14px;
-					animation: fadeIn 0.3s ease;
-					}
-
-					@keyframes fadeIn {
-					from { opacity: 0; transform: translateY(-6px); }
-					to   { opacity: 1; transform: translateY(0); }
-					}
-
-					.link-original {
-					font-size: 12px;
-					color: #9aa0b5;
-					white-space: nowrap;
-					overflow: hidden;
-					text-overflow: ellipsis;
-					margin-bottom: 6px;
-					}
-
-					.link-row {
-					display: flex;
-					align-items: center;
-					justify-content: space-between;
-					gap: 10px;
-					}
-
-					.link-short {
-					font-size: 15px;
-					font-weight: 600;
-					color: #667eea;
-					text-decoration: none;
-					word-break: break-all;
-					}
-
-					.link-short:hover {
-					text-decoration: underline;
-					}
-
-					.btn-copy {
-					flex: 0 0 auto;
-					padding: 6px 12px;
-					font-size: 12px;
-					font-weight: 600;
-					color: #667eea;
-					background: #ffffff;
-					border: 1.5px solid #dfe3f5;
-					border-radius: 9px;
-					cursor: pointer;
-					transition: background 0.2s, color 0.2s, border-color 0.2s;
-					}
-
-					.btn-copy:hover {
-					background: #667eea;
-					border-color: #667eea;
-					color: #ffffff;
-					}
-
-					.btn-copy.copied {
-					background: #22c55e;
-					border-color: #22c55e;
-					color: #ffffff;
-					}
-
-					.empty {
-					text-align: center;
-					font-size: 13px;
-					color: #b3b8c9;
-					padding: 16px 0 4px;
-					}
-
-					/* ---------- Блок аналитики ---------- */
-					.analytics-panel {
-					margin-top: 10px;
-					padding: 10px;
-					background: #ffffff;
-					border-radius: 8px;
-					border: 1px solid #e6e8f0;
-					font-size: 13px;
-					display: none; /* Скрыто по умолчанию */
-					}
-					.analytics-panel.open {
-					display: block;
-					}
-					.analytics-title {
-					font-weight: bold;
-					margin-bottom: 5px;
-					color: #1a1a2e;
-					}
-					.analytics-item {
-					color: #545a70;
-					margin-bottom: 3px;
-					}
-
-
-					/* --- Адаптивность --- */
-					@media (max-width: 1140px) {
-					.layout {
-					flex-direction: column;
-					align-items: center;
-					}
-					.card {
-					max-width: 540px;
-					}
-					}
-
-					@media (max-width: 480px) {
-					.card {
-					padding: 30px 22px 26px;
-					border-radius: 20px;
-					}
-					.card h1, .utm-card h2 {
-					font-size: 22px;
-					}
-					}
-				</style>
-			</head>
+				<link rel="stylesheet" href="styles.css">
+</head>
 	<body>
 
-		<!-- НОВЫЙ БЛОК: Обертка layout для двух карточек -->
+		<!-- ===== Обертка layout для двух карточек ===== -->
 		<div class="layout">
 
-			<!-- ВАША КАРТОЧКА (Ничего не тронуто) -->
+			<!-- Карточка сокращения ссылки -->
 			<div class="card">
 				<h1>Сократить ссылку</h1>
 				<p class="subtitle">Вставьте длинную ссылку и получите короткую</p>
 
 				<div class="input-wrap" id="inputWrap">
 					<input
-					  type="text"
-					  id="urlInput"
-					  placeholder="https://example.com/очень/длинная/ссылка"
-					  autocomplete="off"
-					  spellcheck="false"></input>
-				</div>
+						type="text"
+						id="urlInput"
+						placeholder="https://example.com/очень/длинная/ссылка"
+						autocomplete="off"
+						spellcheck="false">
+					</div>
 
 				<label class="checkbox">
-					<input type="checkbox" id="toggleLinks"></input>
-					<span class="box"></span>
-					<span>Показать сгенерированные ссылки</span>
-				</label>
+					<input type="checkbox" id="toggleLinks">
+						<span class="box"></span>
+						<span>Показать сгенерированные ссылки</span>
+					</label>
 
 				<button class="btn-shorten" id="shortenBtn">Сократить</button>
 
@@ -446,7 +42,7 @@
 				</div>
 			</div>
 
-			<!-- НОВЫЙ БЛОК: Карточка UTM-меток -->
+			<!-- Карточка UTM-меток -->
 			<div class="card utm-card">
 				<h2>UTM-метки</h2>
 				<p class="subtitle">Добавьте параметры для аналитики</p>
@@ -455,15 +51,15 @@
 					<div class="utm-group">
 						<label>UtmSource</label>
 						<input type="text" id="utmSource" placeholder="google, yandex, vk...">
-				</div>
+                </div>
 					<div class="utm-group">
 						<label>UtmMedium</label>
 						<input type="text" id="utmMedium" placeholder="cpc, banner, email...">
-				</div>
+                </div>
 					<div class="utm-group">
 						<label>UtmCampaign</label>
 						<input type="text" id="utmCampaign" placeholder="summer_sale">
-				</div>
+                </div>
 				</div>
 
 				<button class="btn-shorten" id="shortenUtmBtn">Сократить с UTM</button>
@@ -471,474 +67,56 @@
 
 		</div>
 
-		<script>
-			/* ============================================================
-			★ НАСТРОЙКИ ПОД СВОЙ БЭКЕНД
-			============================================================ */
-			const API_URL = '/shorten';
-			const REQUEST_FIELD = 'LongUrl';
-			const RESPONSE_FIELD = 'shortUrl';
-			const CREATE_USER_URL = '/s/create';
+		<!-- ============================================================
+         ★ КНОПКА И ОКНО АВТОРИЗАЦИИ
+         ============================================================ -->
+		<button class="auth-trigger" id="authTrigger" type="button">Войти</button>
 
-			/* ============================================================
-			★ ЕДИНЫЙ ПРОМИС ИНИЦИАЛИЗАЦИИ СЕССИИ (/s/create)
-			============================================================ */
-			let initSessionPromise = null;
+		<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-label="Авторизация">
+			<div class="auth-backdrop" data-close-auth=""></div>
 
-			function ensureSession() {
-			if (!initSessionPromise) {
-			initSessionPromise = fetch(CREATE_USER_URL, {
-			method: 'POST',
-			credentials: 'include'
-			}).then(res => {
-			if (!res.ok) throw new Error(`Ошибка инициализации сессии: ${res.status}`);
-			}).catch(err => {
-			initSessionPromise = null;
-			throw err;
-			});
-			}
-			return initSessionPromise;
-			}
+			<div class="auth-card">
+				<button class="auth-close" type="button" data-close-auth="" aria-label="Закрыть">&times;</button>
 
-			/* ============================================================ */
+				<div class="auth-tabs">
+					<button class="auth-tab active" type="button" data-tab="login">Вход</button>
+					<button class="auth-tab" type="button" data-tab="register">Регистрация</button>
+				</div>
 
-			const inputWrap  = document.getElementById('inputWrap');
-			const input      = document.getElementById('urlInput');
-			const shortenBtn = document.getElementById('shortenBtn');
-			const toggle     = document.getElementById('toggleLinks');
-			const panel      = document.getElementById('linksPanel');
-			const list       = document.getElementById('linksList');
-			const emptyState = document.getElementById('emptyState');
-			const errorMsg   = document.getElementById('errorMsg');
+				<!-- Форма входа: UserLoginDTO(UserId, Password) -->
+				<form class="auth-form" id="loginForm" novalidate="">
+					<div class="auth-field">
+						<label for="loginUserId">User ID</label>
+						<input type="text" id="loginUserId" placeholder="Введите User ID" autocomplete="username">
+                </div>
+					<div class="auth-field">
+						<label for="loginPassword">Пароль</label>
+						<input type="password" id="loginPassword" placeholder="Введите пароль" autocomplete="current-password">
+                </div>
+					<p class="auth-message" id="loginMessage"></p>
+					<button type="submit" class="btn-shorten">Войти</button>
+				</form>
 
-			const links = [];
-			let isBusy = false;
-
-			/* --- Раскрытие / скрытие панели --- */
-			toggle.addEventListener('change', () => {
-			panel.classList.toggle('open', toggle.checked);
-			});
-
-			/* --- Нормализация и проверка ссылки --- */
-			function normalizeUrl(value) {
-			let raw = value.trim();
-			if (!raw) return null;
-			if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
-			try {
-			const url = new URL(raw);
-			if (!url.hostname.includes('.')) return null;
-			return url.href;
-			} catch (e) {
-			return null;
-			}
-			}
-
-			/* ============================================================
-			★ ФУНКЦИЯ СОКРАЩЕНИЯ ССЫЛКИ
-			============================================================ */
-			async function shortenUrl(longUrl) {
-			await ensureSession();
-
-			const response = await fetch(API_URL, {
-			method: 'POST',
-			credentials: 'include',
-			headers: {
-			'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ [REQUEST_FIELD]: longUrl }),
-			});
-
-			if (!response.ok) {
-			let details = '';
-			try {
-			const errBody = await response.json();
-			details = errBody.error || errBody.message || '';
-			} catch (_) {}
-			throw new Error(
-			`Сервер вернул ${response.status}${details ? ': ' + details : ''}`
-			);
-			}
-
-			const data = await response.json();
-			const shortUrl = data[RESPONSE_FIELD];
-
-			if (typeof shortUrl !== 'string' || !shortUrl) {
-			throw new Error(
-			`В ответе нет поля "${RESPONSE_FIELD}". Ответ сервера: ` +
-			JSON.stringify(data)
-			);
-			}
-
-			return shortUrl;
-			}
-
-			/* --- Индикация загрузки --- */
-			function setBusy(busy) {
-			isBusy = busy;
-			shortenBtn.disabled = busy;
-			shortenBtn.textContent = busy ? 'Сокращаем…' : 'Сократить';
-			}
-
-			/* --- Сообщение об ошибке --- */
-			function showError(message) {
-			errorMsg.textContent = message;
-			errorMsg.classList.add('visible');
-			}
-			function clearError() {
-			errorMsg.textContent = '';
-			errorMsg.classList.remove('visible');
-			}
-
-			/* --- Отрисовка одной ссылки --- */
-			function renderLink(item) {
-			const li = document.createElement('li');
-			li.className = 'link-item';
-
-			const original = document.createElement('div');
-			original.className = 'link-original';
-			original.textContent = item.original;
-			original.title = item.original;
-
-			const row = document.createElement('div');
-			row.className = 'link-row';
-
-			const short = document.createElement('a');
-			short.className = 'link-short';
-			short.href = item.short;
-			short.target = '_blank';
-			short.rel = 'noopener';
-			short.textContent = item.short;
-
-			const btnContainer = document.createElement('div');
-			btnContainer.style.display = 'flex';
-			btnContainer.style.gap = '5px';
-
-			const copyBtn = document.createElement('button');
-			copyBtn.className = 'btn-copy';
-			copyBtn.type = 'button';
-			copyBtn.textContent = 'Копировать';
-			copyBtn.addEventListener('click', () => {
-			copyToClipboard(item.short);
-			copyBtn.textContent = 'Скопировано';
-			copyBtn.classList.add('copied');
-			setTimeout(() => {
-			copyBtn.textContent = 'Копировать';
-			copyBtn.classList.remove('copied');
-			}, 1400);
-			});
-
-			const statsBtn = document.createElement('button');
-			statsBtn.className = 'btn-copy';
-			statsBtn.type = 'button';
-			statsBtn.textContent = 'Статистика';
-
-			const analyticsPanel = document.createElement('div');
-			analyticsPanel.className = 'analytics-panel';
-
-			statsBtn.addEventListener('click', async () => {
-			if (analyticsPanel.classList.contains('open')) {
-			analyticsPanel.classList.remove('open');
-			return;
-			}
-
-			statsBtn.textContent = 'Загрузка...';
-			analyticsPanel.classList.add('open');
-			analyticsPanel.innerHTML = '<div class="analytics-item">Загрузка данных...</div>';
-
-			const shortCode = item.short.split('/').pop();
-
-			try {
-			await ensureSession();
-
-			const response = await fetch(`/shortcode/analytics?shortcode=${shortCode}`, {
-			credentials: 'include'
-			});
-			if (!response.ok) throw new Error('Ошибка при получении данных');
-
-			const data = await response.json();
-
-			let html = `
-			<div class="analytics-title">Аналитика: ${shortCode}</div>
-			<div class="analytics-item">
-				Всего кликов: <b>${data.totalClicks}</b>
+				<!-- Форма регистрации: UserRegisterDTO(Username, UserId, Password) -->
+				<form class="auth-form" id="registerForm" novalidate="" style="display:none">
+					<div class="auth-field">
+						<label for="registerUsername">Username</label>
+						<input type="text" id="registerUsername" placeholder="Введите имя пользователя" autocomplete="name">
+                </div>
+					<div class="auth-field">
+						<label for="registerUserId">User ID</label>
+						<input type="text" id="registerUserId" placeholder="Введите User ID" autocomplete="username">
+                </div>
+					<div class="auth-field">
+						<label for="registerPassword">Пароль</label>
+						<input type="password" id="registerPassword" placeholder="Придумайте пароль" autocomplete="new-password">
+                </div>
+					<p class="auth-message" id="registerMessage"></p>
+					<button type="submit" class="btn-shorten">Зарегистрироваться</button>
+				</form>
 			</div>
-			<div class="analytics-item">
-				Уникальных IP: <b>${data.uniqueIps}</b>
-			</div>
-			`;
+		</div>
 
-			if (data.lastClicks && data.lastClicks.length > 0) {
-			html += `<div class="analytics-item" style="margin-top: 5px;">
-				<b>Последние переходы:</b>
-			</div>`;
-			data.lastClicks.forEach(click => {
-			const date = new Date(click.createdAt).toLocaleString('ru-RU');
-			html += `<div class="analytics-item" style="font-size: 11px; color: #8a8fa3;">${date} | IP: ${click.ipAddress || 'Неизвестен'}</div>`;
-			});
-			}
-
-			analyticsPanel.innerHTML = html;
-			} catch (error) {
-			analyticsPanel.innerHTML = `<div class="analytics-item" style="color: red;">Не удалось загрузить статистику</div>`;
-			} finally {
-			statsBtn.textContent = 'Статистика';
-			}
-			});
-
-			btnContainer.append(short, copyBtn, statsBtn);
-			row.append(btnContainer);
-			li.append(original, row, analyticsPanel);
-			return li;
-			}
-
-			/* --- Копирование в буфер --- */
-			function copyToClipboard(text) {
-			if (navigator.clipboard && window.isSecureContext) {
-			navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-			} else {
-			fallbackCopy(text);
-			}
-			}
-
-			function fallbackCopy(text) {
-			const ta = document.createElement('textarea');
-			ta.value = text;
-			ta.style.position = 'fixed';
-			ta.style.opacity = '0';
-			document.body.appendChild(ta);
-			ta.select();
-			try { document.execCommand('copy'); } catch (e) {}
-			document.body.removeChild(ta);
-			}
-
-			/* --- Обработка кнопки «Сократить» --- */
-			async function handleShorten() {
-			if (isBusy) return;
-			clearError();
-
-			const normalized = normalizeUrl(input.value);
-
-			if (!normalized) {
-			inputWrap.classList.remove('error');
-			void inputWrap.offsetWidth;
-			inputWrap.classList.add('error');
-			input.focus();
-			return;
-			}
-
-			inputWrap.classList.remove('error');
-			setBusy(true);
-
-			try {
-			const shortUrl = await shortenUrl(normalized);
-
-			const item = { original: normalized, short: shortUrl };
-			links.unshift(item);
-
-			if (links.length === 1) {
-			emptyState.style.display = 'none';
-			}
-
-			list.prepend(renderLink(item));
-
-			if (!toggle.checked) {
-			toggle.checked = true;
-			panel.classList.add('open');
-			}
-
-			input.value = '';
-			} catch (err) {
-			console.error('Shorten error:', err);
-
-			if (err instanceof TypeError) {
-			showError('Не удалось связаться с сервером. Проверьте, что бэкенд запущен и CORS настроен.');
-			} else {
-			showError(err.message || 'Неизвестная ошибка.');
-			}
-			} finally {
-			setBusy(false);
-			input.focus();
-			}
-			}
-
-			shortenBtn.addEventListener('click', handleShorten);
-
-			input.addEventListener('keydown', (e) => {
-			if (e.key === 'Enter') handleShorten();
-			});
-
-			input.addEventListener('input', () => {
-			inputWrap.classList.remove('error');
-			clearError();
-			});
-			/* ============================================================
-			★ ОТПРАВКА РАЗРЕШЕНИЯ ЭКРАНА НА БЭКЕНД
-			============================================================ */
-			const USER_UPDATE_URL  = '/api/user/update';
-			const RESOLUTION_FIELD = 'Resolution';
-
-			function getScreenResolution() {
-			const w = (window.screen && (screen.width  || screen.availWidth))  || window.innerWidth;
-			const h = (window.screen && (screen.height || screen.availHeight)) || window.innerHeight;
-			return w + 'x' + h;
-			}
-
-			async function sendUserResolution() {
-			const resolution = getScreenResolution();
-			try {
-			const response = await fetch(USER_UPDATE_URL, {
-			method: 'POST',
-			credentials: 'include',
-			headers: {
-			'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ [RESOLUTION_FIELD]: resolution }),
-			});
-
-			if (response.status === 404) {
-			console.warn('User not found for current DeviceId — resolution not saved.');
-			return;
-			}
-
-			if (!response.ok) {
-			let details = '';
-			try {
-			const errBody = await response.json();
-			details = errBody.error || errBody.message || errBody.title || '';
-			} catch (_) {}
-			console.warn(
-			`User update failed: ${response.status}${details ? ': ' + details : ''}`
-			);
-			return;
-			}
-
-			console.log('Resolution sent:', resolution);
-			} catch (err) {
-			console.warn('User update error:', err);
-			}
-			}
-
-			/* ============================================================
-			★ ЗАГРУЗКА БУФЕРА ССЫЛОК ПРИ СТАРТЕ
-			============================================================ */
-			async function loadUserBuffer() {
-			try {
-			const response = await fetch('/b/buffer', {
-			method: 'GET',
-			credentials: 'include'
-			});
-
-			if (!response.ok) throw new Error('Ошибка загрузки буфера');
-
-			const linksFromDb = await response.json();
-
-			if (linksFromDb && linksFromDb.length > 0) {
-			emptyState.style.display = 'none';
-
-			linksFromDb.reverse().forEach(dbLink => {
-			const item = {
-			original: dbLink.longUrl,
-			short: `${window.location.origin}/s/${dbLink.shortCode}`
-			};
-
-			links.unshift(item);
-			list.prepend(renderLink(item));
-			});
-
-			toggle.checked = true;
-			panel.classList.add('open');
-			}
-			} catch (err) {
-			console.error('Ошибка при загрузке буфера:', err);
-			}
-			}
-
-			/* ============================================================
-			★ СТАРТ ПРИЛОЖЕНИЯ: СНАЧАЛА СОЗДАЁМ СЕССИЮ, ПОТОМ ГРУЗИМ ДАННЫЕ
-			============================================================ */
-			async function initApp() {
-			try {
-			await ensureSession();
-			await Promise.all([
-			sendUserResolution(),
-			loadUserBuffer()
-			]);
-			} catch (err) {
-			console.error('Ошибка старта приложения:', err);
-			}
-			}
-
-			initApp();
-
-			/* ============================================================
-			★ ОБРАБОТКА UTM-МЕТОК
-			============================================================ */
-			const shortenUtmBtn = document.getElementById('shortenUtmBtn');
-
-			if (shortenUtmBtn) {
-			shortenUtmBtn.addEventListener('click', async () => {
-			if (isBusy) return;
-			clearError();
-
-			const baseUrl = normalizeUrl(input.value);
-
-			if (!baseUrl) {
-			inputWrap.classList.remove('error');
-			void inputWrap.offsetWidth;
-			inputWrap.classList.add('error');
-			input.focus();
-			return;
-			}
-
-			const urlObj = new URL(baseUrl);
-			const source = document.getElementById('utmSource').value.trim();
-			const medium = document.getElementById('utmMedium').value.trim();
-			const campaign = document.getElementById('utmCampaign').value.trim();
-
-			if (source) urlObj.searchParams.set('utm_source', source);
-			if (medium) urlObj.searchParams.set('utm_medium', medium);
-			if (campaign) urlObj.searchParams.set('utm_campaign', campaign);
-
-			const finalUrl = urlObj.toString();
-
-			inputWrap.classList.remove('error');
-			setBusy(true);
-
-			shortenUtmBtn.disabled = true;
-			const originalBtnText = shortenUtmBtn.textContent;
-			shortenUtmBtn.textContent = 'Сокращаем...';
-
-			try {
-			const shortUrl = await shortenUrl(finalUrl);
-
-			const item = { original: finalUrl, short: shortUrl };
-			links.unshift(item);
-
-			if (links.length === 1) {
-			emptyState.style.display = 'none';
-			}
-
-			list.prepend(renderLink(item));
-
-			if (!toggle.checked) {
-			toggle.checked = true;
-			panel.classList.add('open');
-			}
-			} catch (err) {
-			console.error('Shorten UTM error:', err);
-			if (err instanceof TypeError) {
-			showError('Не удалось связаться с сервером. Проверьте, что бэкенд запущен и CORS настроен.');
-			} else {
-			showError(err.message || 'Неизвестная ошибка.');
-			}
-			} finally {
-			setBusy(false);
-			shortenUtmBtn.disabled = false;
-			shortenUtmBtn.textContent = originalBtnText;
-			input.focus();
-			}
-			});
-			}
-		</script>
-		</body>
+		<script src="script.js"></script>
+	</body>
 </html>

@@ -1,4 +1,6 @@
-﻿using ShortUrl.Presentation.Attributes;
+﻿using ShortUrl.Domain.Models;
+using ShortUrl.Presentation.Attributes;
+using System.Security.Claims;
 
 namespace ShortUrl.Presentation
 {
@@ -31,6 +33,17 @@ namespace ShortUrl.Presentation
             }
 
             string? deviceId = context.Request.Cookies["DeviceId"];
+
+            var userId = context.User.Identity?.IsAuthenticated == true
+                ? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                : null;
+
+            if (!string.IsNullOrEmpty(userId))
+            {
+                context.Items["UserId"] = userId;
+                await _next(context);
+                return;
+            }
 
             if (!string.IsNullOrEmpty(deviceId) && Guid.TryParse(deviceId, out _))
             {

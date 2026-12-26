@@ -141,6 +141,9 @@ namespace ShortUrl.Infrastructure.Migrations
                     b.Property<string>("OS")
                         .HasColumnType("text");
 
+                    b.Property<string>("Password")
+                        .HasColumnType("text");
+
                     b.Property<string>("Resolution")
                         .HasColumnType("text");
 

@@ -1,5 +1,7 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Polly;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
@@ -23,6 +25,7 @@ using ShortUrl.Presentation;
 using ShortUrl.Presentation.Endpoints;
 using ShortUrl.Presentation.ExceptionHandlers;
 using StackExchange.Redis;
+using System.Text;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -93,6 +96,30 @@ builder.Services.AddResiliencePipeline("redis-fallback-pipeline", pipelineBuilde
     pipelineBuilder.AddTimeout(TimeSpan.FromMilliseconds(150));
 });
 
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!))
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                context.Token = context.Request.Cookies["jwt-token"];
+                return Task.CompletedTask;
+            }
+        };
+    });
 
 
 var Assembly1 = typeof(RedirectCommand).Assembly;
@@ -141,6 +168,8 @@ builder.Services.AddScoped<IClientInfoParser, ClientInfoParser>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ILinkRepository, LinkRepository>();
 builder.Services.AddScoped<IClickRepository, ClickRepository>();
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 
 builder.Services.AddCors(options =>
@@ -160,6 +189,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<CleanupAnonymousUserService>();
 builder.Services.AddHostedService<CleanupDetectorCacheService>();
 
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -171,6 +201,7 @@ app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("AllowAll");
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseSerilogRequestLogging(options =>
@@ -187,11 +218,11 @@ app.UseSerilogRequestLogging(options =>
 app.UseStaticFiles();
 app.UseRouting();
 app.UseMiddleware<Middleware>();
-app.MapControllers();
 app.MapLinkEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapUpdateEndpoints();
 app.CreatingEndpoints();
+app.AuthEndpoints();
 
 
 app.Run();

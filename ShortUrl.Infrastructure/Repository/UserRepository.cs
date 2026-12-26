@@ -50,21 +50,29 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task<User?> GetByUserIdAsync(string userId, CancellationToken cancellationToken)
+        public async Task<bool> IsUserIdFreeAsync(string userId, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrEmpty(userId)) return null;
             var user = await _dbContext.users.FirstOrDefaultAsync(d => d.UserId == userId, cancellationToken);
             if (user == null)
             {
                 _logger.LogInformation("[Юзер по USER ID {UserId} не найден]", userId);
-                return null;
+                return true;
             }
             else
             {
-                return user;
+                return false;
             }
         }
 
+
+        public async Task<bool> IsRegisteredByDeviceIdAsync(string deviceId, CancellationToken cancellationToken)
+        {
+            bool isRegistered = await _dbContext.users.AnyAsync(d => d.DeviceId == deviceId && d.IsRegistered);
+            
+            if (isRegistered) return false;
+            
+            return true;
+        }
 
 
         public async Task UpdateUserAsync(User currentUser, CancellationToken cancellationToken)
@@ -73,6 +81,30 @@ namespace ShortUrl.Infrastructure.Repository
 
             _dbContext.users.Update(currentUser);
             await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task<long> UpdateToRegisteredUserAsync(string deviceId, string userId, string username, string passwordHash, CancellationToken cancellationToken)
+        {
+            var id = await _dbContext.users.Where(u => u.DeviceId == deviceId).Select(u => u.Id).FirstOrDefaultAsync(cancellationToken);
+            await _dbContext.users
+                   .Where(u => u.DeviceId == deviceId)
+                   .ExecuteUpdateAsync(setters => setters
+                       .SetProperty(u => u.UserId, userId)
+                       .SetProperty(u => u.Username, username)
+                       .SetProperty(u => u.IsRegistered, true)
+                       .SetProperty(u => u.Password, passwordHash),
+                       cancellationToken);
+
+                return id;
+        }
+
+        public async Task<(long Id, string? passwordHash)> GetPasswordHashByUserIdAsync(string userId, CancellationToken cancellationToken)
+        {
+            return await _dbContext.users
+                .AsNoTracking()
+                .Where(u => u.UserId == userId && u.IsRegistered)
+                .Select(u => new ValueTuple<long, string>(u.Id, u.Password))
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task CleanupAnonymousUsersAsync(CancellationToken cancellationToken)

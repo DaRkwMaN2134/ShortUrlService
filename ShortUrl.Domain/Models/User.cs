@@ -7,6 +7,7 @@
         public string DeviceId { get; set; }
         public DateTime LastSeenAt { get; set; }
         public string? UserId { get; set; }
+        public string? Password { get; set; }
         public string? Username { get; set; }
         public string? IpAddress { get; set; }
         public string? Device { get; set; }
