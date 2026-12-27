@@ -29,9 +29,16 @@ namespace ShortUrl.Presentation.Endpoints
         private static async Task<IResult> UserUpdateEndpoint(UserUpdateRequest data,  HttpContext context,
             CancellationToken cancellationToken, ISender sender)
         {
-            if (context.Items["DeviceId"] == null) return Results.BadRequest();
-            var deviceId = context.Items["DeviceId"].ToString();
-            
+            var id = string.Empty;
+
+            var userId = context.Items["UserId"]?.ToString();
+
+            var deviceId = context.Items["DeviceId"]?.ToString();
+
+            if (string.IsNullOrEmpty(deviceId) && string.IsNullOrEmpty(userId)) return Results.BadRequest();
+
+            id = !string.IsNullOrEmpty(userId) ? userId : deviceId;
+
             var headers = context.Request.Headers.ToDictionary(
                 a => a.Key,
                 a => a.Value.ToArray().FirstOrDefault());
@@ -40,7 +47,7 @@ namespace ShortUrl.Presentation.Endpoints
             var ipAddress = context.Connection.RemoteIpAddress?.ToString();
             var headersDTO = new HeadersDTO(userAgent, headers, null);
 
-            var request = new UserUpdateCommand(deviceId, headersDTO, data, ipAddress);
+            var request = new UserUpdateCommand(id, headersDTO, data, ipAddress);
 
             var update = await sender.Send(request, cancellationToken);
 

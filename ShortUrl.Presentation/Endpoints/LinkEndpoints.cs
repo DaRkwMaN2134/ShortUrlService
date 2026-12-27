@@ -4,6 +4,7 @@ using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Presentation.Attributes;
+using System.Security.Claims;
 
 namespace ShortUrl.Presentation.Endpoints
 {
@@ -20,11 +21,17 @@ namespace ShortUrl.Presentation.Endpoints
         private static async Task<IResult> BufferEndpoint(HttpContext context, 
             CancellationToken cancellationToken, ISender sender)
         {
-            if (context.Items["DeviceId"] == null) return Results.BadRequest();
-            var deviceId = context.Items["DeviceId"].ToString();
+            var id = string.Empty;
 
+            var userId = context.Items["UserId"]?.ToString();
 
-            var request = new BufferQuery(deviceId);
+            var deviceId = context.Items["DeviceId"]?.ToString();
+
+            if (string.IsNullOrEmpty(deviceId) && string.IsNullOrEmpty(userId)) return Results.BadRequest();
+
+            id = !string.IsNullOrEmpty(userId) ? userId : deviceId;
+
+            var request = new BufferQuery(id);
 
 
             var buffer = await sender.Send(request, cancellationToken);
@@ -35,11 +42,17 @@ namespace ShortUrl.Presentation.Endpoints
         private static async Task<IResult> ShortenEndpoint(UrlRequest urlRequest, HttpContext context, 
             CancellationToken cancellationToken, ISender sender)
         {
-            if (context.Items["DeviceId"] == null) return Results.BadRequest();
-            var deviceId = context.Items["DeviceId"].ToString();
+            var id = string.Empty;
 
+            var userId = context.Items["UserId"]?.ToString();
 
-            var request = new ShortenCommand(deviceId, urlRequest.LongUrl);
+            var deviceId = context.Items["DeviceId"]?.ToString();
+
+            if (string.IsNullOrEmpty(deviceId) && string.IsNullOrEmpty(userId)) return Results.BadRequest();
+
+            id = !string.IsNullOrEmpty(userId) ? userId : deviceId;
+
+            var request = new ShortenCommand(id, urlRequest.LongUrl);
 
 
             var shortcode = await sender.Send(request, cancellationToken);

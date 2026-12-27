@@ -1,10 +1,8 @@
 ﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.UseCases.Login;
 using ShortUrl.Application.UseCases.Register;
 using ShortUrl.Presentation.Attributes;
-using YamlDotNet.Core.Tokens;
 
 
 namespace ShortUrl.Presentation.Endpoints
@@ -32,13 +30,21 @@ namespace ShortUrl.Presentation.Endpoints
 
             context.Response.Cookies.Append("jwt-token", token, new CookieOptions
             {
+                Path = "/",
                 HttpOnly = true,
                 Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTime.UtcNow.AddDays(7)
             });
 
-            context.Response.Cookies.Delete("DeviceId");
+            context.Response.Cookies.Delete("DeviceId", new CookieOptions
+            {
+                Path = "/",
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+            });
+
 
             return Results.Ok();
                 
@@ -57,13 +63,22 @@ namespace ShortUrl.Presentation.Endpoints
 
             context.Response.Cookies.Append("jwt-token", token, new CookieOptions
             {
+                Path = "/",
                 HttpOnly = true,
                 Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTime.UtcNow.AddDays(7)
             });
 
-            context.Response.Cookies.Delete("DeviceId");
+
+
+            context.Response.Cookies.Delete("DeviceId", new CookieOptions
+            {
+                Path = "/", 
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+            });
 
             return Results.Ok();
         }
@@ -75,7 +90,7 @@ namespace ShortUrl.Presentation.Endpoints
                 Path = "/",
                 HttpOnly = true,
                 Secure = true,
-                SameSite = SameSiteMode.Strict,
+                SameSite = SameSiteMode.Strict
             });
             return Results.Ok();
         }

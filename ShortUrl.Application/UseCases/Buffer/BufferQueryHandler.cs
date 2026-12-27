@@ -20,7 +20,9 @@ namespace ShortUrl.Application.UseCases.Buffer
             if (cancellationToken.IsCancellationRequested)
                 return null;
 
-            var links = await _linkRepository.GetUserBufferAsync(query.DeviceId, cancellationToken);
+
+
+            var links = await _linkRepository.GetUserBufferAsync(query.Id, cancellationToken);
 
 
             var buffer = links.Select(l => new BufferDTO
@@ -32,7 +34,7 @@ namespace ShortUrl.Application.UseCases.Buffer
                 CreatorId = l.CreatorId
             }).ToList();
 
-            _logger.LogInformation("[BufferQueryHandler] БУФФЕР УСПЕШНО СОЗДАН ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", query.DeviceId);
+            _logger.LogInformation("[BufferQueryHandler] БУФФЕР УСПЕШНО СОЗДАН ДЛЯ ПОЛЬЗОВАТЕЛЯ {Id}", query.Id);
             return buffer;
 
         }

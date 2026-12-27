@@ -6,7 +6,7 @@ namespace ShortUrl.Application.UseCases.UserUpdate
     {
         public UserUpdateValidator()
         {
-            RuleFor(x => x.DeviceId)
+            RuleFor(x => x.Id)
             .NotEmpty();
 
             RuleFor(x => x.HeadersDTO)

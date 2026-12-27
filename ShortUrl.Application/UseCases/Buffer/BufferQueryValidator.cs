@@ -6,8 +6,8 @@ namespace ShortUrl.Application.UseCases.Buffer
     {
         public BufferQueryValidator()
         {
-            RuleFor(x => x.DeviceId)
-                .NotEmpty().WithMessage("DeviceId не может быть пустым");
+            RuleFor(x => x.Id)
+                .NotEmpty().WithMessage("Id не может быть пустым");
         }
     }
 }

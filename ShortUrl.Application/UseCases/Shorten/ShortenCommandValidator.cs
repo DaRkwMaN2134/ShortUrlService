@@ -6,8 +6,8 @@ namespace ShortUrl.Application.UseCases.Shorten
     {
         public ShortenCommandValidator()
         {
-            RuleFor(x => x.DeviceId)
-                .NotEmpty().WithMessage("DeviceId не может быть пустым");
+            RuleFor(x => x.Id)
+                .NotEmpty().WithMessage("Id не может быть пустым");
 
             RuleFor(x => x.LongUrl)
                 .NotEmpty().WithMessage("Ссылка не может быть пустой")

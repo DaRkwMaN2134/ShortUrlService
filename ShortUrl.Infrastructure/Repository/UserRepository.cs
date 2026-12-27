@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DeviceDetectorNET.Parser.Device;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
@@ -35,19 +36,39 @@ namespace ShortUrl.Infrastructure.Repository
 
 
 
-        public async Task<User?> GetByDeviceIdAsync(string deviceId, CancellationToken cancellationToken)
+        public async Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken)
         {
-            if(string.IsNullOrEmpty(deviceId)) return null;
-            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.DeviceId == deviceId, cancellationToken);
-            if (user == null)
+            if(string.IsNullOrEmpty(id)) return null;
+
+            if (long.TryParse(id, out var userId))
             {
-                _logger.LogInformation("[Юзер по DEVICE ID {DeviceId} не найден]", deviceId);
-                return null;
+                var user = await _dbContext.users.FirstOrDefaultAsync(d => d.Id == userId, cancellationToken);
+                if (user == null)
+                {
+                    _logger.LogInformation("[Юзер по ID {Id} не найден]", userId);
+                    return null;
+                }
+                else
+                {
+                    return user;
+                }
             }
-            else
+
+            if (Guid.TryParse(id, out _))
             {
-                return user;
+                var user = await _dbContext.users.FirstOrDefaultAsync(d => d.DeviceId == id, cancellationToken);
+                if (user == null)
+                {
+                    _logger.LogInformation("[Юзер по ID {Id} не найден]", id);
+                    return null;
+                }
+                else
+                {
+                    return user;
+                }
             }
+
+            return null;   
         }
 
         public async Task<bool> IsUserIdFreeAsync(string userId, CancellationToken cancellationToken)

@@ -24,24 +24,25 @@ namespace ShortUrl.Application.UseCases.UserUpdate
             if (cancellationToken.IsCancellationRequested)
                 return false;
 
-            var currentUser = await _userRepository.GetByDeviceIdAsync(request.DeviceId, cancellationToken);
+            var currentUser = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
             if (currentUser != null)
             {
                 var info = await _infoParser.GetInfoAsync(request.HeadersDTO, cancellationToken);
 
                 if (info == null) return false;
 
+                currentUser.LastSeenAt = DateTime.UtcNow;
                 currentUser.OS = info.OS;
                 currentUser.Device = info.Device;
                 currentUser.Resolution = request.Data.Resolution;
                 currentUser.IpAddress = request.IpAddress;
-                _logger.LogInformation("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} УСПЕШНО ОБНОВЛЕНЫ", request.DeviceId);
+                _logger.LogInformation("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {Id} УСПЕШНО ОБНОВЛЕНЫ", request.Id);
                 await _userRepository.UpdateUserAsync(currentUser, cancellationToken);
                 return true;
             }
             else
             {
-                _logger.LogWarning("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} НЕ УДАЛОСЬ ОБНОВИТЬ", request.DeviceId);
+                _logger.LogWarning("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {Id} НЕ УДАЛОСЬ ОБНОВИТЬ", request.Id);
                 return false;
             }
         }

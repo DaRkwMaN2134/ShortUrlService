@@ -22,14 +22,11 @@ namespace ShortUrl.Application.UseCases.Shorten
         }
         public async Task<string> Handle(ShortenCommand request, CancellationToken cancellationToken)
         {
-            if (cancellationToken.IsCancellationRequested)
-                return null;
-
-            var user = await _userRepository.GetByDeviceIdAsync(request.DeviceId, cancellationToken);
+            var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
 
             if (user == null)
             {
-                _logger.LogWarning("[ShortenCommandHandler] ЮЗЕР ПО DeviceId: {DeviceId} НЕ БЫЛ НАЙДЕН", request.DeviceId);
+                _logger.LogWarning("[ShortenCommandHandler] ЮЗЕР ПО Id: {Id} НЕ БЫЛ НАЙДЕН", request.Id);
                 return string.Empty;
             }
 
@@ -47,14 +44,14 @@ namespace ShortUrl.Application.UseCases.Shorten
         private async Task<string> ShortenLinkAsync(string longUrl, User creator, CancellationToken cancellationToken)
         {
             string shortСode = string.Empty;
-            var existLink = await _linkRepository.GetUserLinkAsync(longUrl, creator.DeviceId, cancellationToken);
+            var existLink = await _linkRepository.GetUserLinkAsync(longUrl, creator, cancellationToken);
             if (existLink != null)
             {
                 shortСode = existLink.ShortCode;
             }
             else
             {
-                _logger.LogInformation("[ShortenCommandHandler] НАЧАЛОСЬ СОЗДАНИЕ КОРОТКОГО КОДА ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", creator.DeviceId);
+                _logger.LogInformation("[ShortenCommandHandler] НАЧАЛОСЬ СОЗДАНИЕ КОРОТКОГО КОДА ДЛЯ ПОЛЬЗОВАТЕЛЯ {Id}", creator.Id);
                 var shortLink = CreateShortenLink(longUrl, null);
                 var link = await _linkRepository.CreateLinkAsync(longUrl, shortLink, creator, cancellationToken);
 
@@ -84,8 +81,8 @@ namespace ShortUrl.Application.UseCases.Shorten
                         }
                         else
                         {
-                            _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД {ShortCode} С СОЛЬЮ УСПЕШНО СОЗДАН", shortСode);
                             shortСode = shortLinkSalt;
+                            _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД {ShortCode} С СОЛЬЮ УСПЕШНО СОЗДАН", shortСode);
                             break;
                         }
                     }

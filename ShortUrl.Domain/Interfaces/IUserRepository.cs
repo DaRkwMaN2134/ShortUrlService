@@ -6,7 +6,7 @@ namespace ShortUrl.Domain.Interfaces
     public interface IUserRepository
     {
         public Task UpdateOrCreateUserAsync(string deviceId, CancellationToken cancellationToken);
-        public Task<User?> GetByDeviceIdAsync(string deviceId, CancellationToken cancellationToken);
+        public Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken);
         public Task<bool> IsUserIdFreeAsync(string userId, CancellationToken cancellationToken);
         public Task<bool> IsRegisteredByDeviceIdAsync(string deviceId, CancellationToken cancellationToken);
         public Task UpdateUserAsync(User user, CancellationToken cancellationToken);

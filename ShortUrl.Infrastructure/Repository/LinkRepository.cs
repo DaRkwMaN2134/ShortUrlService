@@ -77,30 +77,43 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task<Link?> GetUserLinkAsync(string url, string deviceId, CancellationToken cancellationToken)
+        public async Task<Link?> GetUserLinkAsync(string url, User user, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(deviceId)) return null;
+            if (string.IsNullOrEmpty(url) || user == null) return null;
 
             var link = await _dbContext.links
                 .AsNoTracking()
-                .FirstOrDefaultAsync(c => c.Creator != null && c.Creator.DeviceId == deviceId && c.LongUrl == url, cancellationToken);
+                .FirstOrDefaultAsync(c => c.Creator != null && c.Creator.Id == user.Id && c.LongUrl == url, cancellationToken);
 
             if (link != null) return link;
 
             else
             {
-                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД ССЫЛКИ {LongUrl} У ПОЛЬЗОВАТЕЛЯ ПО DEVICE ID {DeviceId} НЕ БЫЛ НАЙДЕН", url, deviceId);
+                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД ССЫЛКИ {LongUrl} У ПОЛЬЗОВАТЕЛЯ ПО ID {Id} НЕ БЫЛ НАЙДЕН", url, user.Id);
                 return null;
             }
         }
 
-        public async Task<List<Link>> GetUserBufferAsync(string deviceId, CancellationToken cancellationToken)
+        public async Task<List<Link>> GetUserBufferAsync(string id, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrEmpty(deviceId)) return new List<Link>();
-            var linkBuffer = await _dbContext.links
-                .AsNoTracking()
-                .Where(c => c.Creator != null && c.Creator.DeviceId == deviceId).OrderByDescending(l => l.Id).Take(3).ToListAsync(cancellationToken);
-            return linkBuffer;
+            if (string.IsNullOrEmpty(id)) return new List<Link>();
+
+            if(long.TryParse(id, out var userId))
+            {
+                var linkBuffer = await _dbContext.links
+                    .AsNoTracking()
+                    .Where(c => c.Creator != null && c.Creator.Id == userId).OrderByDescending(l => l.Id).Take(3).ToListAsync(cancellationToken);
+                return linkBuffer;
+            }
+
+            if (Guid.TryParse(id, out _))
+            {
+                var linkBuffer = await _dbContext.links
+                    .AsNoTracking()
+                    .Where(c => c.Creator != null && c.Creator.DeviceId == id).OrderByDescending(l => l.Id).Take(3).ToListAsync(cancellationToken);
+                return linkBuffer;
+            }
+            return new List<Link>();
         }
 
         public async Task<long?> GetLinkIdByShortCodeAsync(string shortCode, CancellationToken cancellationToken)
