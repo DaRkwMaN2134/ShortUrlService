@@ -46,11 +46,11 @@ namespace ShortUrl.Tests
             Link? savedLink = null;
 
             _userRepoMock
-            .Setup(u => u.GetByDeviceIdAsync(request.DeviceId, It.IsAny<CancellationToken>()))
+            .Setup(u => u.GetByIdAsync(request.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
 
             _linkRepoMock
-                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId, It.IsAny<CancellationToken>()))
+                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => savedLink);
 
             _linkRepoMock
@@ -95,11 +95,11 @@ namespace ShortUrl.Tests
             var generatedCodes = new List<string>();
 
             _userRepoMock
-                .Setup(u => u.GetByDeviceIdAsync(request.DeviceId, It.IsAny<CancellationToken>()))
+                .Setup(u => u.GetByIdAsync(request.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(user);
 
             _linkRepoMock
-                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId, It.IsAny<CancellationToken>()))
+                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Link?)null);
 
 
