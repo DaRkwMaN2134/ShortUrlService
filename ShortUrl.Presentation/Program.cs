@@ -227,4 +227,4 @@ app.AuthEndpoints();
 
 app.Run();
 
-public record UrlRequest(string LongUrl);
+public partial class Program { }

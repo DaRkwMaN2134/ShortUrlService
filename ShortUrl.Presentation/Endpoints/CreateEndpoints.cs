@@ -14,8 +14,17 @@ namespace ShortUrl.Presentation.Endpoints
         private static async Task<IResult> CreateUserEndpoint(HttpContext context,
             CancellationToken cancellationToken, ISender sender)
         {
-            if(context.User.Identity?.IsAuthenticated == true) return Results.Ok();
-
+            if (context.User.Identity?.IsAuthenticated == true) return Results.Ok();
+            if (context.Request.Cookies.ContainsKey("jwt-token"))
+            {
+                context.Response.Cookies.Delete("jwt-token", new CookieOptions
+                {
+                    Path = "/",
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict
+                });
+            }
 
             if (context.Request.Cookies.TryGetValue("DeviceId", out var existingId) && !string.IsNullOrEmpty(existingId) 
                 && Guid.TryParse(existingId, out _))
